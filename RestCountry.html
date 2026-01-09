@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Country Details</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    padding: 20px;
+}
+
+h2 {
+    text-align: center;
+}
+
+#search {
+    display: block;
+    margin: 10px auto;
+    padding: 10px;
+    width: 250px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+#dd {
+    display: block;
+    margin: 10px auto 20px;
+    padding: 10px 25px;
+    border: none;
+    border-radius: 6px;
+    background-color: #4CAF50;
+    color: white;
+    cursor: pointer;
+}
+
+#res {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 15px;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.card h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.card img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.card strong {
+    color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🌍 Country Details</h2>
+
+<input type="text" id="search" placeholder="Search country name...">
+<button id="dd">Load Countries</button>
+
+<div id="res"></div>
+
+<script>
+let button = document.getElementById("dd");
+let result = document.getElementById("res");
+let searchInput = document.getElementById("search");
+
+let allCountries = []; // store data for search
+
+button.addEventListener('click', function () {
+
+fetch("https://restcountries.com/v3.1/all?fields=name,capital,flags,currencies,continents")
+.then(res => res.json())
+.then(countries => {
+    allCountries = countries;
+    displayCountries(countries);
+});
+});
+
+// search functionality
+searchInput.addEventListener("input", function () {
+    let value = searchInput.value.toLowerCase();
+    let filtered = allCountries.filter(c =>
+        c.name.common.toLowerCase().includes(value)
+    );
+    displayCountries(filtered);
+});
+
+function displayCountries(countries) {
+    result.innerHTML = "";
+
+    countries.forEach(country => {
+
+        let card = document.createElement("div");
+        card.className = "card";
+
+        let currencyObj = country.currencies;
+        let code = Object.keys(currencyObj)[0];
+        let currencyName = currencyObj[code].name;
+
+        card.innerHTML = `
+            <h3>${country.name.common}</h3>
+            <img src="${country.flags.png}" alt="flag">
+            <strong>Capital:</strong> ${country.capital ? country.capital[0] : "N/A"}<br><br>
+            <strong>Continent:</strong> ${country.continents[0]}<br><br>
+            <strong>Currency:</strong> ${currencyName}
+        `;
+
+        result.appendChild(card);
+    });
+}
+</script>
+
+</body>
+</html>
